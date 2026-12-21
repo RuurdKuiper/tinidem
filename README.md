@@ -18,7 +18,9 @@ A global map made with the model can be viewed at <https://tinitopo.com>.
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RuurdKuiper/tinidem/blob/main/tinidem_colab.ipynb)
 
 Open `tinidem_colab.ipynb` in Colab, enter a latitude and longitude, and download the terrain model as a GeoTIFF.
-Nothing needs to be installed.
+The notebook also shows every elevation and imagery input used, with unavailable sources labelled.
+For an area, select a tile to inspect its inputs. These are the prepared model inputs, including gap filling;
+imagery bands are displayed on the model's [0, 1] scale. Nothing needs to be installed locally.
 
 ## Install
 

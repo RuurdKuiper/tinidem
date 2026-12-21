@@ -27,16 +27,27 @@ def pick_device(name=None):
 
 
 @torch.no_grad()
-def predict_tile(model, cfg, device, lat, lon, use_imagery=True, log=print):
-    """Terrain heights (m), (512, 512), NORTH-up, for the tile centred on (lat, lon)."""
+def predict_tile(model, cfg, device, lat, lon, use_imagery=True, log=print, on_inputs=None):
+    """Terrain heights (m), (512, 512), NORTH-up, for the tile centred on (lat, lon).
+
+    Optional on_inputs(record) receives the prepared, south-up input arrays for each successful
+    tile: DSMs in metres, imagery in [0, 1], source availability flags, coordinates and config.
+    Gaps are filled exactly as for inference; unavailable source arrays contain zeros.
+    """
     dsm, imagery, missing = fetch_tile(lat, lon, cfg, use_imagery=use_imagery, log=log)
     if missing:
         log(f"    missing sources: {', '.join(missing)}")
-    dem_in, img_in, bicubic, _, _ = model_input(dsm, imagery, cfg)
+    dem_in, img_in, bicubic, dem_available, img_available = model_input(dsm, imagery, cfg)
     out = model(torch.from_numpy(dem_in)[None].to(device), torch.from_numpy(img_in)[None].to(device))
     r_lo, r_hi = cfg["residual_range"]
     e_lo, e_hi = cfg["elevation_range"]
     z = bicubic * (e_hi - e_lo) + e_lo + out[0, 0].float().cpu().numpy() * (r_hi - r_lo) + r_lo
+    if on_inputs is not None:
+        prepared_dsms = dem_in[:len(dem_available)] * (e_hi - e_lo) + e_lo
+        prepared_dsms[~dem_available] = 0
+        on_inputs(dict(lat=lat, lon=lon, cfg=cfg, dsms=prepared_dsms,
+                       imagery=img_in[:imagery.shape[0]].copy(),
+                       dem_available=dem_available, img_available=img_available))
     return np.flipud(z).astype(np.float32)  # model space is south-up
 
 
@@ -51,20 +62,21 @@ def _write(path, z, west, south, east, north):
         dst.update_tags(1, units="m", description="TiniDEM bare-earth terrain height")
 
 
-def run_point(lat, lon, out, weights=DEFAULT_WEIGHTS, device=None, use_imagery=True, log=print):
-    """One 3.84 x 3.84 km tile centred on (lat, lon)."""
+def run_point(lat, lon, out, weights=DEFAULT_WEIGHTS, device=None, use_imagery=True, log=print,
+              on_inputs=None):
+    """One 3.84 x 3.84 km tile centred on (lat, lon); see predict_tile for on_inputs."""
     device = pick_device(device)
     model, cfg = load_model(weights, device)
     log(f"tile at ({lat:.5f}, {lon:.5f})")
-    z = predict_tile(model, cfg, device, lat, lon, use_imagery, log)
+    z = predict_tile(model, cfg, device, lat, lon, use_imagery, log, on_inputs=on_inputs)
     s, w, n, e = tile_bounds(lat, lon)
     _write(out, z, w, s, e, n)
     log(f"written {out}")
 
 
 def run_area(south, west, north, east, out, weights=DEFAULT_WEIGHTS, device=None, use_imagery=True,
-             overlap_m=480.0, max_tiles=400, log=print):
-    """Mosaic of overlapping tiles covering a latitude-longitude box, blended with linear weights."""
+             overlap_m=480.0, max_tiles=400, log=print, on_inputs=None):
+    """Mosaic of overlapping tiles, blended with linear weights; see predict_tile for on_inputs."""
     import rasterio.warp
     from rasterio.transform import from_bounds
 
@@ -99,7 +111,7 @@ def run_area(south, west, north, east, out, weights=DEFAULT_WEIGHTS, device=None
             k += 1
             log(f"tile {k}/{nx * ny} at ({la:.5f}, {lo:.5f})")
             try:
-                z = predict_tile(model, cfg, device, la, lo, use_imagery, log)
+                z = predict_tile(model, cfg, device, la, lo, use_imagery, log, on_inputs=on_inputs)
             except Exception as e:
                 log(f"    skipped: {e}")
                 continue
