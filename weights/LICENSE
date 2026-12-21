@@ -1,0 +1,9 @@
+The model weights in this folder (tinidem.pt) are licensed under the Creative Commons
+Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0):
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+Copyright (c) 2026 Ruurd J.A. Kuiper
+
+The model was trained with, and at inference uses, the Sentinel-2 cloudless 2021 mosaic
+(c) EOX IT Services GmbH (https://s2maps.eu), licensed CC BY-NC-SA 4.0, which contains modified
+Copernicus Sentinel data 2021. Terrain models produced with these weights fall under the same terms.

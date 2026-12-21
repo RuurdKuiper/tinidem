@@ -1,0 +1,6 @@
+cache/
+*.tif
+__pycache__/
+*.pyc
+.venv/
+.claude/
