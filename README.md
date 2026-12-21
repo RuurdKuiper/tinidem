@@ -13,6 +13,13 @@ This repository contains the inference pipeline and the trained model of the pap
 
 A global map made with the model can be viewed at <https://tinitopo.com>.
 
+## Try it in Google Colab
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RuurdKuiper/tinidem/blob/main/tinidem_colab.ipynb)
+
+Open `tinidem_colab.ipynb` in Colab, enter a latitude and longitude, and download the terrain model as a GeoTIFF.
+Nothing needs to be installed.
+
 ## Install
 
 ```bash

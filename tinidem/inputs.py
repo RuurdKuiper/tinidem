@@ -21,8 +21,19 @@ IMAGERY_SIZE = 512
 M_PER_DEG = 111320.0
 
 
-def tile_bounds(lat, lon, half=HALF_SIZE_M):
+def set_tile_size(half_m):
+    """Use tiles of 2 * half_m metres instead of the 3.84 km training tiles.
+
+    The network is fully convolutional, so larger tiles (e.g. 7.68 km, 256 -> 1024 pixels) give the same
+    result away from the tile edges, with fewer edges to blend."""
+    global HALF_SIZE_M, DSM_SIZE, IMAGERY_SIZE
+    n = int(round(2 * half_m / 30.0))
+    HALF_SIZE_M, DSM_SIZE, IMAGERY_SIZE = float(half_m), n, 4 * n
+
+
+def tile_bounds(lat, lon, half=None):
     """(south, west, north, east) in degrees of the tile centred on (lat, lon)."""
+    half = HALF_SIZE_M if half is None else half
     dlat = half / M_PER_DEG
     dlon = half / (M_PER_DEG * np.cos(np.radians(lat)))
     return lat - dlat, lon - dlon, lat + dlat, lon + dlon
