@@ -8,8 +8,8 @@ It fuses three 30 m surface models (Copernicus GLO-30, AW3D30, NASADEM) with opt
 This repository contains the inference pipeline and the trained model of the paper:
 
 > Kuiper, R.J.A. (2026). TiniDEM: fusing free global elevation models with optical and radar imagery into a
-> robust bare-earth terrain model on a 7.5 m grid. *PFG – Journal of Photogrammetry, Remote Sensing and
-> Geoinformation Science* (submitted).
+> robust bare-earth terrain model on a 7.5 m grid. Manuscript submitted for
+> publication.
 
 A global map made with the model can be viewed at <https://tinitopo.com>.
 
